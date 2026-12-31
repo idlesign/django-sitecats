@@ -1,4 +1,10 @@
 from django.contrib import admin
+from django.contrib.contenttypes.admin import GenericStackedInline, GenericTabularInline
+from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import ValidationError
+from django.db.models import Count, Model, QuerySet
+from django.http import HttpRequest
+from django.utils.translation import gettext_lazy as _
 
 from .utils import get_category_model, get_tie_model
 
@@ -49,3 +55,100 @@ class TieAdmin(admin.ModelAdmin):
     list_filter = ('time_created', 'status', 'content_type')
     ordering = ('-time_created',)
     date_hierarchy = 'time_created'
+
+
+class CategoryCounter:
+    """Mixin for model admin classes. Allows showing (and sorting by)
+    a number of categories associated with an object.
+
+    Put it before `ModelAdmin` in the list of base classes
+    and add `category_counter` to `list_display`.
+
+    """
+    def get_queryset(self, request: HttpRequest) -> QuerySet:
+        """Overridden to add a number of categories to every object.
+
+        :param request:
+
+        """
+        return super().get_queryset(request).annotate(
+            category_counter=Count('categories__category', distinct=True),
+        )
+
+    @admin.display(description=_('# of categories'), ordering='category_counter')
+    def category_counter(self, obj: Model) -> int:
+        """Returns a number of categories associated with the object.
+
+        :param obj:
+
+        """
+        return obj.category_counter
+
+
+class CategoryListFilter(admin.SimpleListFilter):
+    """Filters objects by category. Only categories having
+    associated objects of the current model are available.
+
+    Add it to `list_filter` of a model admin class.
+
+    """
+    title = _('category')
+    parameter_name = 'category'
+
+    def lookups(self, request: HttpRequest, model_admin: admin.ModelAdmin) -> list[tuple[int, str]]:
+        """Returns categories to choose from.
+
+        :param request:
+        :param model_admin:
+
+        """
+        linked = get_tie_model().get_linked_objects(
+            filter_kwargs={'content_type': ContentType.objects.get_for_model(model_admin.model)},
+            id_only=True,
+            by_category=True,
+        )
+        return [(category.pk, category.title) for category in linked]
+
+    def queryset(self, request: HttpRequest, queryset: QuerySet) -> QuerySet:
+        """Returns objects associated with the chosen category.
+
+        :param request:
+        :param queryset:
+
+        """
+        value = self.value()
+
+        if value is None:
+            return queryset
+
+        try:
+            return queryset.filter(categories__category__id=value).distinct()
+
+        except (ValueError, ValidationError):
+            # The value comes from URL and may be an invalid category ID.
+            return queryset
+
+
+class CategoryInlineBase:
+    """Base class for inlines to edit object categories."""
+
+    model = get_tie_model()
+    verbose_name = _('category')
+    verbose_name_plural = _('categories')
+    ordering = ('category__title',)
+
+
+class CategoryStackedInline(CategoryInlineBase, GenericStackedInline):
+    """Stacked inline to edit object categories.
+
+    Add it to `inlines` of a model admin class.
+
+    """
+
+
+class CategoryTabularInline(CategoryInlineBase, GenericTabularInline):
+    """Tabular inline to edit object categories.
+
+    Add it to `inlines` of a model admin class.
+
+    """

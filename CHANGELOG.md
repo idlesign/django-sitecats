@@ -1,5 +1,8 @@
 # django-sitecats changelog
 
+### Unreleased
+* ++ Add admin helpers (merged from django-sitecats-helpers): CategoryCounter, CategoryListFilter, CategoryStackedInline, CategoryTabularInline.
+
 ### v1.3.0 [2026-11-19]
 * !! Custom tie models (SITECATS_MODEL_TIE) get the new unique constraint without deduplication: remove duplicate ties before migrating.
 * !! Single remove form per category list: category_id comes from the clicked button; custom JS must take it from data-catid.

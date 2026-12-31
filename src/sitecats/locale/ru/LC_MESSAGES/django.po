@@ -21,6 +21,18 @@ msgstr ""
 "%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Poedit 1.5.4\n"
 
+#: admin.py
+msgid "# of categories"
+msgstr "# категорий"
+
+#: admin.py
+msgid "category"
+msgstr "категория"
+
+#: admin.py
+msgid "categories"
+msgstr "категории"
+
 #: config.py:9
 msgid "Site Categories"
 msgstr "Категории сайта"

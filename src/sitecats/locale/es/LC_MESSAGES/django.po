@@ -20,6 +20,18 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 1.5.4\n"
 
+#: admin.py
+msgid "# of categories"
+msgstr "# de categorías"
+
+#: admin.py
+msgid "category"
+msgstr "categoría"
+
+#: admin.py
+msgid "categories"
+msgstr "categorías"
+
 #: config.py:9
 msgid "Site Categories"
 msgstr "Categorías del sitio"

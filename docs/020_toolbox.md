@@ -18,6 +18,18 @@ You can override the following settings for your project:
         - ModelWithCategory
         - TieBase
 
+## admin
+
+See [Admin helpers](050_admin.md) for usage examples.
+
+::: apidescribed: sitecats.admin
+    inherited: false
+    only:
+        - CategoryCounter
+        - CategoryListFilter
+        - CategoryStackedInline
+        - CategoryTabularInline
+
 ## toolbox
 
 ::: apidescribed: sitecats.toolbox

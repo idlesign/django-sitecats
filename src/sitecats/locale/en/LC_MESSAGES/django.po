@@ -17,6 +17,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: admin.py
+msgid "# of categories"
+msgstr ""
+
+#: admin.py
+msgid "category"
+msgstr ""
+
+#: admin.py
+msgid "categories"
+msgstr ""
+
 #: config.py:9
 msgid "Site Categories"
 msgstr ""
