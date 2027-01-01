@@ -87,7 +87,7 @@ class CategoryCounter:
 
 class CategoryListFilter(admin.SimpleListFilter):
     """Filters objects by category. Only categories having
-    associated objects of the current model are available.
+    associated objects available in the model admin are shown.
 
     Add it to `list_filter` of a model admin class.
 
@@ -102,12 +102,12 @@ class CategoryListFilter(admin.SimpleListFilter):
         :param model_admin:
 
         """
-        linked = get_tie_model().get_linked_objects(
-            filter_kwargs={'content_type': ContentType.objects.get_for_model(model_admin.model)},
-            id_only=True,
-            by_category=True,
+        return list(
+            get_tie_model().objects.filter(
+                content_type=ContentType.objects.get_for_model(model_admin.model),
+                object_id__in=model_admin.get_queryset(request).values('pk'),
+            ).order_by('category__title').values_list('category_id', 'category__title').distinct()
         )
-        return [(category.pk, category.title) for category in linked]
 
     def queryset(self, request: HttpRequest, queryset: QuerySet) -> QuerySet:
         """Returns objects associated with the chosen category.
