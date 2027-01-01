@@ -66,6 +66,9 @@ Template coding basically boils down to `sitecats_categories` template tags usag
 {% endblock %}
 ```
 
+Django Admin contrib is also supported: show a number of categories, filter by category and edit categories
+right on admin pages of your models.
+
 Read the docs, `sitecats` can do more.
 
 ## Documentation
