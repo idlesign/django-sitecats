@@ -1,6 +1,6 @@
 # django-sitecats changelog
 
-### Unreleased
+### v1.4.0 [2027-01-01]
 * ++ Add admin helpers (merged from django-sitecats-helpers): CategoryCounter, CategoryListFilter, CategoryStackedInline, CategoryTabularInline.
 
 ### v1.3.0 [2026-11-19]
