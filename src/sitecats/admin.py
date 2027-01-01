@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.contenttypes.admin import GenericStackedInline, GenericTabularInline
+from django.contrib.contenttypes.forms import BaseGenericInlineFormSet
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Model, QuerySet
@@ -129,10 +130,33 @@ class CategoryListFilter(admin.SimpleListFilter):
             return queryset
 
 
+class CategoryInlineFormSet(BaseGenericInlineFormSet):
+    """Formset for category inlines. Doesn't allow choosing the same category twice."""
+
+    def clean(self) -> None:
+        """Overridden to check for duplicate categories."""
+        super().clean()
+
+        seen = set()
+
+        for form in self.forms:
+            cleaned = form.cleaned_data
+            category = cleaned.get('category')
+
+            if category is None or cleaned.get('DELETE'):
+                continue
+
+            if category.pk in seen:
+                form.add_error('category', _('This category is already selected.'))
+
+            seen.add(category.pk)
+
+
 class CategoryInlineBase:
     """Base class for inlines to edit object categories."""
 
     model = get_tie_model()
+    formset = CategoryInlineFormSet
     verbose_name = _('category')
     verbose_name_plural = _('categories')
     ordering = ('category__title',)

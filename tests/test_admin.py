@@ -153,5 +153,10 @@ class TestCategoryInlines:
             f'{prefix}-2-creator': user.id,
         }
 
+        data_duplicate = {**data, f'{prefix}-2-category': ties[1].category_id}
+        response = admin_client.call_change(obj, data=data_duplicate)
+        errors = response.context_data['inline_admin_formsets'][0].formset.errors
+        assert errors[-1] == {'category': ['This category is already selected.']}
+
         assert admin_client.call_change(obj, data=data).ok
         assert set(obj.categories.values_list('category__title', flat=True)) == {'b', 'c'}

@@ -29,6 +29,10 @@ msgstr ""
 msgid "categories"
 msgstr ""
 
+#: admin.py
+msgid "This category is already selected."
+msgstr ""
+
 #: config.py:9
 msgid "Site Categories"
 msgstr ""
